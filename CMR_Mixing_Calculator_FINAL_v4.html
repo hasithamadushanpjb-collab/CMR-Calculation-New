@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CMR MIXING CALCULATOR - MELIHA DAIRY FARM</title>
+<!-- html2pdf library for direct PDF generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root{
+    --bg1:#0b1e2d;--bg2:#0f172a;--card:#ffffff;--ink:#0f172a;
+    --muted:#475569;--line:#dde3ed;--green:#166534;--blue:#1d4ed8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow-y:auto;font-family:Segoe UI,Arial,sans-serif;}
+  body{background:linear-gradient(145deg,var(--bg1),var(--bg2));color:#dce8f5;}
+  .wrap{max-width:900px;margin:0 auto;padding:10px;}
+  .hero{background:linear-gradient(100deg,#0a3622,#166534,#15803d);border-radius:10px;padding:6px 10px;margin-bottom:6px;}
+  .hero h1{font-size:17px;margin-bottom:2px;color:#ecfdf5}
+  .hero p{font-size:10px;line-height:1.4;color:#c8f0d8}
+  .main-grid{display:flex;flex-direction:column;gap:8px;}
+  @media(min-width:880px){.main-grid{display:grid;grid-template-columns:320px 1fr;gap:10px;}}
+  .box{background:var(--card);color:var(--ink);border-radius:10px;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,.18);}
+  .box h2{font-size:14px;margin-bottom:4px;color:#0b3b23}
+  .hint{font-size:10px;color:var(--muted);margin-bottom:6px;line-height:1.35}
+  .sep{border:none;border-top:1px solid #e5eaf0;margin:6px 0}
+  label{font-size:11px;font-weight:700;display:block;margin-bottom:3px;color:#1e3a2e}
+  input[type=number],input[type=date],select{width:100%;padding:6px 8px;border:1.3px solid var(--line);border-radius:8px;font-size:12px;font-weight:600;color:#0f172a;}
+  input:focus,select:focus{outline:none;border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.18);}
+  .field{margin-bottom:6px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .calf-row{display:grid;grid-template-columns:1fr 1fr 24px;gap:4px;align-items:end;margin-bottom:4px}
+  .calf-row label{font-size:10px;margin-bottom:2px}
+  .calf-row input{font-size:11px;padding:5px 7px}
+  .add-btn,.del-btn{border:none;border-radius:8px;cursor:pointer;font-weight:800;}
+  .add-btn{background:#dcfce7;color:#166534;width:100%;padding:6px 0;font-size:12px;margin-top:3px}
+  .del-btn{background:#fee2e2;color:#991b1b;width:24px;height:26px;font-size:13px}
+  .calc-btn{background:var(--green);color:#fff;border:none;border-radius:9px;padding:8px 0;font-size:13px;font-weight:900;cursor:pointer;width:100%;margin-top:4px}
+  .btn-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .print-btn,.reset-btn,.wa-btn{border:none;border-radius:9px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer}
+  .print-btn{background:var(--blue);color:#fff}
+  .reset-btn{background:#e5eaf0;color:#1e293b}
+  .wa-btn{background:#25d366;color:#fff;font-size:12px}
+  .header-row{text-align:center;font-size:12px;font-weight:800;margin-bottom:4px}
+  .head-sub{font-size:10px;color:#4b5563;margin-top:2px}
+  .r-title{font-size:13px;font-weight:800;margin-bottom:4px;color:#0b3b23}
+  .big-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:4px}
+  .bcard{border-radius:10px;padding:8px 6px;text-align:center}
+  .bcard.green{background:#dcfce7;border:1px solid #4ade80}
+  .bcard.amber{background:#fef3c7;border:1px solid #fbbf24}
+  .bcard.blue{background:#dbeafe;border:1px solid #60a5fa}
+  .bcard.pink{background:#fce7f3;border:1px solid #f472b6}
+  .bcard .lbl{font-size:9px;color:#475569;margin-bottom:3px;font-weight:700}
+  .bcard .val{font-size:16px;font-weight:900;color:#0f172a}
+  .bcard .unt{font-size:9px;color:#64748b}
+  table{width:100%;border-collapse:collapse;font-size:10px;margin-bottom:4px}
+  th{background:#f1f5f9;padding:4px 3px;text-align:left;font-weight:800;color:#334155;border-bottom:1px solid #dde3ed}
+  td{padding:3px;border-bottom:1px solid #e5eaf0;color:#1e293b}
+  tr:last-child td{border-bottom:none}
+  .section-hdr{font-size:10px;font-weight:800;color:#334155;margin:5px 0 3px}
+  .step{display:flex;gap:4px;font-size:9px;margin-bottom:3px}
+  .step-num{background:var(--green);color:#fff;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;margin-top:1px}
+  .footer{font-size:8px;color:#4b5563;margin-top:6px;border-top:1px solid #e5e7eb;padding-top:4px}
+
+  /* Signature area */
+  .sign-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+    margin-top:20px;
+    padding-top:8px;
+  }
+  .sign-block{text-align:center;}
+  .sign-line{border-top:1.5px solid #000;padding-top:4px;margin-top:32px;font-size:10px;font-weight:800;color:#1e293b}
+  .sign-sub{font-size:9px;color:#6b7280;margin-top:2px}
+
+  /* Toast notification */
+  #toast{
+    display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:#0f172a;color:#fff;padding:10px 18px;border-radius:20px;font-size:12px;
+    font-weight:700;z-index:9999;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+
+  /* ── PRINT STYLES ── */
+  @media print{
+    body{background:#fff;}
+    .hero,.no-print{display:none!important}
+    .main-grid{display:block}
+    .box.left-panel{display:none!important}
+    .box{box-shadow:none;border:1px solid #d1d5db;border-radius:6px;padding:8px}
+    .print-header{display:block!important}
+    .wrap{padding:4px}
+    .sign-row{margin-top:30px}
+    @page{size:A4 portrait;margin:8mm}
+  }
+  .print-header{display:none;text-align:center;margin-bottom:10px;border-bottom:2px solid #166534;padding-bottom:8px;}
+  .print-header h2{font-size:16px;font-weight:900;color:#0b3b23}
+  .print-header p{font-size:11px;color:#374151;margin-top:2px}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<div class="wrap">
+  <div class="hero no-print">
+    <h1>CMR MIXING CALCULATOR - MELIHA DAIRY FARM</h1>
+    <p>Tap "Share PDF to WhatsApp" to generate an A4 document automatically and send it.</p>
+  </div>
+
+  <div class="main-grid">
+    <!-- LEFT PANEL (hidden on print) -->
+    <div class="box left-panel no-print">
+      <h2>Setup &amp; Calf Groups</h2>
+      <p class="hint">Enter one row per calf group (e.g. 10 calves × 2 L, 8 calves × 3 L, 5 calves × 4 L).</p>
+
+      <div class="row2">
+        <div class="field"><label>CMR bag weight (kg)</label><input type="number" id="bagKg" value="25" min="1" step="0.5"></div>
+        <div class="field"><label>CMR mixing rate (g/L)</label><input type="number" id="mixRate" value="150" min="100" max="220" step="5"></div>
+      </div>
+      <hr class="sep">
+      <div class="row2">
+        <div class="field"><label>Date</label><input type="date" id="feedDate"></div>
+        <div class="field">
+          <label>Shift</label>
+          <select id="shift">
+            <option value="">-- select --</option>
+            <option value="AM">AM</option>
+            <option value="PM">PM</option>
+          </select>
+        </div>
+      </div>
+      <hr class="sep">
+      <div class="row3">
+        <div class="field"><label>Wastage buffer (%)</label><input type="number" id="wastePct" value="0" min="0" max="20" step="0.5"></div>
+        <div class="field"><label>Raw milk % in final</label><input type="number" id="rawPct" value="15" min="0" max="50" step="1"></div>
+        <div class="field"><label>CMR mix % in final</label><input type="number" id="cmrPct" value="85" min="50" max="100" step="1"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Min bag fraction</label><input type="number" id="minFrac" value="0.5" min="0.01" max="1" step="0.01"></div>
+        <div class="field"><label>Feeds per day</label><input type="number" id="feedsPerDay" value="1" min="1" max="3" step="1"></div>
+      </div>
+      <hr class="sep">
+      <div class="section-hdr">Calf groups</div>
+      <div id="calfRows">
+        <div class="calf-row" id="row_1">
+          <div><label>Group 1 – calves</label><input type="number" id="calves_1" min="1" step="1" value="10"></div>
+          <div><label>Liters per calf</label><input type="number" id="liters_1" min="0.5" step="0.5" value="2"></div>
+          <button type="button" class="del-btn" onclick="delRow(1)">✕</button>
+        </div>
+        <div class="calf-row" id="row_2">
+          <div><label>Group 2 – calves</label><input type="number" id="calves_2" min="1" step="1" value="8"></div>
+          <div><label>Liters per calf</label><input type="number" id="liters_2" min="0.5" step="0.5" value="3"></div>
+          <button type="button" class="del-btn" onclick="delRow(2)">✕</button>
+        </div>
+        <div class="calf-row" id="row_3">
+          <div><label>Group 3 – calves</label><input type="number" id="calves_3" min="1" step="1" value="5"></div>
+          <div><label>Liters per calf</label><input type="number" id="liters_3" min="0.5" step="0.5" value="4"></div>
+          <button type="button" class="del-btn" onclick="delRow(3)">✕</button>
+        </div>
+      </div>
+      <button type="button" class="add-btn" onclick="addRow()">＋ Add calf group</button>
+      <hr class="sep">
+      <button type="button" class="calc-btn" onclick="calculate()">▶ Calculate</button>
+    </div>
+
+    <!-- RIGHT PANEL (results — this is what prints) -->
+    <div class="box" id="results">
+
+      <!-- Print header (hidden on screen, shown on print/PDF) -->
+      <div class="print-header">
+        <h2>CMR MIXING CALCULATOR - MELIHA DAIRY FARM</h2>
+        <p id="printMeta">Date: — | Shift: —</p>
+      </div>
+
+      <!-- Screen header -->
+      <div class="header-row no-print">
+        CMR MIXING CALCULATOR - MELIHA DAIRY FARM
+        <div class="head-sub" id="headMeta">Date: — | Shift: —</div>
+      </div>
+
+      <div class="r-title">This shift — per-mix results</div>
+
+      <div class="big-cards">
+        <div class="bcard green"><div class="lbl">Raw milk needed</div><div class="val" id="rawMilkTotal">0</div><div class="unt">L per mix</div></div>
+        <div class="bcard amber"><div class="lbl">CMR powder bags</div><div class="val" id="bagsFinal">0</div><div class="unt">bags per mix</div></div>
+        <div class="bcard blue"><div class="lbl">CMR mix volume</div><div class="val" id="cmrMixVol">0</div><div class="unt">L per mix</div></div>
+        <div class="bcard pink"><div class="lbl">Grand total final milk</div><div class="val" id="grandTotal">0</div><div class="unt">L per mix</div></div>
+      </div>
+
+      <div class="section-hdr">Per-feed guide (this shift)</div>
+      <table><thead><tr><th>Item</th><th>Per feed</th></tr></thead><tbody id="feedTbody"></tbody></table>
+
+      <div class="section-hdr">Mixing steps</div>
+      <div id="stepsBox"></div>
+
+      <div class="footer">
+        Formula: Final feed = Raw milk (15%) + CMR milk (85%). CMR milk = CMR powder 150 g/L + hot water. One 25 kg bag makes approx. 166.7 L CMR milk. All values are for this single shift only.
+      </div>
+
+      <!-- Signature area — two blocks -->
+      <div class="sign-row">
+        <div class="sign-block">
+          <div class="sign-line">PREPARED BY</div>
+          <div class="sign-sub">Name &amp; Signature</div>
+        </div>
+        <div class="sign-block">
+          <div class="sign-line">YOUNGSTOCK SUPERVISOR</div>
+          <div class="sign-sub">Name &amp; Signature</div>
+        </div>
+      </div>
+
+      <!-- Buttons (hidden on print) -->
+      <div class="btn-row no-print">
+        <button type="button" class="print-btn" onclick="window.print()">🖨 Print A4</button>
+        <button type="button" class="wa-btn" onclick="generateAndSharePDF()">📤 Share PDF to WhatsApp</button>
+        <button type="button" class="reset-btn" onclick="resetAll()">↺ Reset</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+var rowCount=3;
+
+function addRow(c,l){
+  c=c||'';l=l||'';rowCount++;
+  var id=rowCount;var div=document.createElement('div');
+  div.className='calf-row';div.id='row_'+id;
+  div.innerHTML='<div><label>Group '+id+' \u2013 calves<\/label><input type="number" id="calves_'+id+'" min="1" step="1" value="'+c+'"><\/div>'
+    +'<div><label>Liters per calf<\/label><input type="number" id="liters_'+id+'" min="0.5" step="0.5" value="'+l+'"><\/div>'
+    +'<button type="button" class="del-btn" onclick="delRow('+id+')">&#x2715;<\/button>';
+  document.getElementById('calfRows').appendChild(div);
+}
+function delRow(id){var el=document.getElementById('row_'+id);if(el)el.remove();}
+function f(n,d){return isNaN(n)?'0':parseFloat(n.toFixed(d)).toString();}
+function showToast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
+  setTimeout(function(){t.style.display='none';},5000);
+}
+
+function calculate(){
+  var dateVal=document.getElementById('feedDate').value;
+  var shiftVal=document.getElementById('shift').value;
+  if(!dateVal||!shiftVal){alert('Please select Date and Shift before Calculate.');return;}
+
+  var bagKg=parseFloat(document.getElementById('bagKg').value)||25;
+  var mixRate=parseFloat(document.getElementById('mixRate').value)||150;
+  var wastePct=parseFloat(document.getElementById('wastePct').value)||0;
+  var rawPct=(parseFloat(document.getElementById('rawPct').value)||15)/100;
+  var cmrPct=(parseFloat(document.getElementById('cmrPct').value)||85)/100;
+  var minFrac=parseFloat(document.getElementById('minFrac').value)||0.5;
+  var feedsPerDay=parseInt(document.getElementById('feedsPerDay').value)||1;
+
+  var rows=[];
+  var allRows=document.querySelectorAll('.calf-row');
+  for(var i=0;i<allRows.length;i++){
+    var id=allRows[i].id.replace('row_','');
+    var cEl=document.getElementById('calves_'+id);
+    var lEl=document.getElementById('liters_'+id);
+    if(cEl&&lEl){var c=parseFloat(cEl.value)||0;var l=parseFloat(lEl.value)||0;if(c>0&&l>0)rows.push({c:c,l:l});}
+  }
+  if(!rows.length){alert('Add at least one calf group.');return;}
+
+  var totalFinalBase=0;
+  for(var j=0;j<rows.length;j++){totalFinalBase+=rows[j].c*rows[j].l;}
+  var totalFinal=totalFinalBase*(1+wastePct/100);
+  var totalRaw=totalFinal*rawPct;
+  var totalCmrMix=totalFinal*cmrPct;
+  var powderPerL=mixRate/1000;
+  var totalPowder=totalCmrMix*powderPerL;
+  var bagsExact=totalPowder/bagKg;
+  var bagsRounded=Math.ceil(bagsExact/minFrac)*minFrac;
+  var perFeedTotal=totalFinal/feedsPerDay;
+  var perFeedRaw=totalRaw/feedsPerDay;
+  var perFeedCmrMix=totalCmrMix/feedsPerDay;
+  var perFeedPowder=totalPowder/feedsPerDay;
+
+  document.getElementById('rawMilkTotal').textContent=f(totalRaw,1);
+  document.getElementById('bagsFinal').textContent=f(bagsRounded,3);
+  document.getElementById('cmrMixVol').textContent=f(totalCmrMix,1);
+  document.getElementById('grandTotal').textContent=f(totalFinal,1);
+
+  var meta='Date: '+dateVal+' | Shift: '+shiftVal;
+  document.getElementById('headMeta').textContent=meta;
+  document.getElementById('printMeta').textContent=meta;
+
+  document.getElementById('feedTbody').innerHTML=
+    '<tr><td>Raw milk<\/td><td>'+f(perFeedRaw,2)+' L<\/td><\/tr>'
+    +'<tr><td>CMR mix volume<\/td><td>'+f(perFeedCmrMix,2)+' L<\/td><\/tr>'
+    +'<tr><td>CMR powder<\/td><td>'+f(perFeedPowder,3)+' kg<\/td><\/tr>'
+    +'<tr><td>Final milk to calves<\/td><td>'+f(perFeedTotal,2)+' L<\/td><\/tr>';
+
+  var steps=[
+    'Measure hot water: about '+f(perFeedCmrMix,1)+' L (minus small powder displacement).',
+    'Weigh '+f(perFeedPowder,3)+' kg CMR powder (\u2248 '+f(bagsRounded,3)+' \xd7 '+bagKg+' kg bags).',
+    'Add CMR powder to hot water and mix well at '+mixRate+' g\/L concentration.',
+    'Top up with water to reach total CMR mix volume of '+f(perFeedCmrMix,1)+' L.',
+    'Add raw milk '+f(perFeedRaw,1)+' L. Stir. Final milk = '+f(perFeedTotal,1)+' L for this shift.'
+  ];
+  var h='';
+  for(var k=0;k<steps.length;k++){h+='<div class="step"><div class="step-num">'+(k+1)+'<\/div><div>'+steps[k]+'<\/div><\/div>';}
+  document.getElementById('stepsBox').innerHTML=h;
+}
+
+function generateAndSharePDF(){
+  var dateVal=document.getElementById('feedDate').value;
+  var shiftVal=document.getElementById('shift').value;
+  if(!dateVal||!shiftVal){alert('Please Calculate first.');return;}
+
+  showToast('Generating PDF to share... Please wait a moment.');
+
+  var element = document.getElementById('results');
+
+  // Temporarily adjust classes so it looks exactly like the printed page
+  var btns = element.querySelector('.btn-row');
+  var headerScreen = element.querySelector('.header-row');
+  var headerPrint = element.querySelector('.print-header');
+
+  var originalShadow = element.style.boxShadow;
+  var originalBorder = element.style.border;
+
+  if(btns) btns.style.display = 'none';
+  if(headerScreen) headerScreen.style.display = 'none';
+  if(headerPrint) headerPrint.style.display = 'block';
+  element.style.boxShadow = 'none';
+  element.style.border = 'none';
+
+  var filename = 'CMR_Calculation_' + dateVal + '_' + shiftVal + '.pdf';
+
+  var opt = {
+    margin:       10,
+    filename:     filename,
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  { scale: 2 },
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+
+  html2pdf().set(opt).from(element).output('blob').then(function(pdfBlob) {
+    // Restore normal screen styles
+    if(btns) btns.style.display = '';
+    if(headerScreen) headerScreen.style.display = '';
+    if(headerPrint) headerPrint.style.display = 'none';
+    element.style.boxShadow = originalShadow;
+    element.style.border = originalBorder;
+
+    var file = new File([pdfBlob], filename, { type: "application/pdf" });
+
+    // Use native share menu if the browser supports sharing files (Android/iOS)
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({
+        files: [file],
+        title: 'CMR Mixing PDF',
+        text: 'CMR Mixing Calculation for ' + shiftVal
+      }).catch(function(error) {
+        console.log('Sharing failed', error);
+      });
+    } else {
+      // Fallback for PC or browsers that don't support file sharing: download the PDF directly
+      showToast('Direct app sharing not supported. Downloading PDF instead...');
+      var url = URL.createObjectURL(pdfBlob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  });
+}
+
+function resetAll(){
+  document.getElementById('bagKg').value=25;
+  document.getElementById('mixRate').value=150;
+  document.getElementById('wastePct').value=0;
+  document.getElementById('rawPct').value=15;
+  document.getElementById('cmrPct').value=85;
+  document.getElementById('minFrac').value=0.5;
+  document.getElementById('feedsPerDay').value=1;
+  document.getElementById('feedDate').value='';
+  document.getElementById('shift').value='';
+  document.getElementById('headMeta').textContent='Date: \u2014 | Shift: \u2014';
+  document.getElementById('printMeta').textContent='Date: \u2014 | Shift: \u2014';
+  document.getElementById('rawMilkTotal').textContent='0';
+  document.getElementById('bagsFinal').textContent='0';
+  document.getElementById('cmrMixVol').textContent='0';
+  document.getElementById('grandTotal').textContent='0';
+  document.getElementById('feedTbody').innerHTML='';
+  document.getElementById('stepsBox').innerHTML='';
+}
+</script>
+</body>
+</html>
